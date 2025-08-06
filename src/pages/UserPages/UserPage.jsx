@@ -24,23 +24,56 @@ const UserPage = () => {
     setTasks(storedTasks);
   }, []);
 
+  // Add storage event listener to sync with other components
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'tasks' && e.newValue !== e.oldValue) {
+        try {
+          const updatedTasks = JSON.parse(e.newValue || '[]');
+          setTasks(updatedTasks);
+        } catch (err) {
+          console.error('Error parsing tasks from storage:', err);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
   // Handle Task Creation
   const handleCreateTask = (e) => {
     e.preventDefault();
     if (!newTask.title.trim() || !newTask.description.trim()) return;
 
-    const taskId = Date.now().toString();
+    const taskId = `task-${Date.now()}`;
     
-    // ✅ Assign task to logged-in user
+    // ✅ Create task with proper structure matching TaskList
     const newTaskItem = { 
-      id: taskId, 
-      ...newTask, 
-      assignedTo: loggedInUser // ✅ Store assigned user
+      _id: taskId,
+      title: newTask.title,
+      description: newTask.description,
+      status: 'incomplete', // Default status
+      priority: newTask.priority.toLowerCase(),
+      dueDate: newTask.deadline ? new Date(newTask.deadline).toISOString() : null,
+      assignedTo: loggedInUser,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
     const updatedTasks = [...tasks, newTaskItem];
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+
+    // Dispatch storage event for other components
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'tasks',
+      newValue: JSON.stringify(updatedTasks),
+      oldValue: JSON.stringify(tasks),
+      url: window.location.href
+    }));
 
     toast.success("Task added successfully!", { icon: "✅" });
 
@@ -49,7 +82,7 @@ const UserPage = () => {
 
   // Handle Task Deletion
   const handleDeleteTask = (taskId) => {
-    const updatedTasks = tasks.filter((task) => task.id !== taskId);
+    const updatedTasks = tasks.filter((task) => task._id !== taskId);
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
 
@@ -59,7 +92,7 @@ const UserPage = () => {
   // Handle Progress Update
   const updateProgress = (taskId, progress) => {
     const updatedTasks = tasks.map((task) =>
-      task.id === taskId ? { ...task, progress: parseInt(progress) } : task
+      task._id === taskId ? { ...task, progress: parseInt(progress) } : task
     );
 
     setTasks(updatedTasks);
@@ -68,8 +101,8 @@ const UserPage = () => {
 
   // Function to get priority color
   const getPriorityColor = (priority) => {
-    if (priority === "High") return "text-red-600 font-bold";
-    if (priority === "Medium") return "text-yellow-600 font-bold";
+    if (priority === "high") return "text-red-600 font-bold";
+    if (priority === "medium") return "text-yellow-600 font-bold";
     return "text-green-600 font-bold"; // Low priority
   };
 
@@ -155,21 +188,35 @@ const UserPage = () => {
             <p className="text-gray-600">No tasks created yet. Start by adding a task!</p>
           ) : (
             tasks.map((task) => (
-              <div key={task.id} className="bg-white shadow-md p-4 rounded-md border-l-4 border-blue-400">
+              <div key={task._id} className="bg-white shadow-md p-4 rounded-md border-l-4 border-blue-400">
                 <h3 className="text-lg font-semibold">{task.title}</h3>
                 <p className="text-gray-600">{task.description}</p>
 
-                <span className={`text-sm ${getPriorityColor(task.priority)}`}>
-                  Priority: {task.priority}
-                </span>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <span className={`text-sm px-2 py-1 rounded-full ${
+                    task.status === 'complete' 
+                      ? 'bg-green-100 text-green-800' 
+                      : task.status === 'in_progress'
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {task.status === 'complete' ? 'Complete' : task.status === 'in_progress' ? 'In Progress' : 'Incomplete'}
+                  </span>
+
+                  <span className={`text-sm px-2 py-1 rounded-full ${getPriorityColor(task.priority)}`}>
+                    Priority: {task.priority}
+                  </span>
+                </div>
 
                 <p className="text-sm text-gray-700 mt-1">
                   <span className="font-semibold">Assigned To:</span> {task.assignedTo}
                 </p>
 
-                <p className="text-sm text-gray-700 mt-1">
-                  <span className="font-semibold">Deadline:</span> {task.deadline}
-                </p>
+                {task.dueDate && (
+                  <p className="text-sm text-gray-700 mt-1">
+                    <span className="font-semibold">Due Date:</span> {new Date(task.dueDate).toLocaleDateString()}
+                  </p>
+                )}
 
                 {/* Task Progress */}
                 <div className="mt-4">
@@ -178,16 +225,16 @@ const UserPage = () => {
                     type="range"
                     min="0"
                     max="100"
-                    value={task.progress}
-                    onChange={(e) => updateProgress(task.id, e.target.value)}
+                    value={task.progress || 0}
+                    onChange={(e) => updateProgress(task._id, e.target.value)}
                     className="w-full mt-2 accent-blue-600"
                   />
-                  <span className="text-sm font-medium text-gray-700">{task.progress}% Completed</span>
+                  <span className="text-sm font-medium text-gray-700">{task.progress || 0}% Completed</span>
                 </div>
 
                 {/* Delete Button */}
                 <button
-                  onClick={() => handleDeleteTask(task.id)}
+                  onClick={() => handleDeleteTask(task._id)}
                   className="mt-4 w-full bg-red-600 text-white p-2 rounded-lg font-semibold hover:bg-red-700 transition-all"
                 >
                   🗑️ Delete Task
