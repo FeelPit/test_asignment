@@ -39,12 +39,25 @@ const TaskList = () => {
         
         // Check for existing tasks in localStorage
         const storedTasks = localStorage.getItem('tasks');
+        console.log('Loading tasks from localStorage:', storedTasks);
         
         if (storedTasks) {
           // Parse and use stored tasks
           const parsedTasks = JSON.parse(storedTasks);
-          setTasks(parsedTasks);
-          setFilteredTasks(parsedTasks);
+          console.log('Parsed tasks:', parsedTasks);
+          
+          // Check if tasks have _id
+          const tasksWithId = parsedTasks.map((task, index) => {
+            if (!task._id) {
+              console.warn(`Task at index ${index} has no _id, adding one:`, task);
+              return { ...task, _id: `task-${Date.now()}-${index}` };
+            }
+            return task;
+          });
+          
+          console.log('Tasks with _id:', tasksWithId);
+          setTasks(tasksWithId);
+          setFilteredTasks(tasksWithId);
         } else {
           // Initialize with mock data if no stored tasks exist
           const mockTasks = [
@@ -86,6 +99,7 @@ const TaskList = () => {
             }
           ];
           
+          console.log('Creating mock tasks:', mockTasks);
           // Store mock tasks in localStorage for persistence
           localStorage.setItem('tasks', JSON.stringify(mockTasks));
           
@@ -143,6 +157,11 @@ const TaskList = () => {
   const handleStatusChange = (taskId) => {
     console.log('handleStatusChange called with taskId:', taskId);
     console.log('Current tasks before update:', tasks);
+    
+    if (!taskId) {
+      console.error('taskId is undefined or null, cannot update task');
+      return;
+    }
     
     const updatedTasks = tasks.map(task => 
       task._id === taskId 
@@ -383,7 +402,11 @@ const TaskList = () => {
                   </h4>
                   <div className="flex space-x-2">
                     <button
-                      onClick={() => handleStatusChange(task._id)}
+                      onClick={() => {
+                        console.log('Button clicked for task:', task);
+                        console.log('Task _id:', task._id);
+                        handleStatusChange(task._id);
+                      }}
                       className={`p-1 rounded ${
                         task.status === 'complete' 
                           ? 'bg-green-100 text-green-600' 
