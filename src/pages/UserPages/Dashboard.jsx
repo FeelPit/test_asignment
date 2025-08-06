@@ -39,14 +39,17 @@ const UserDashboard = () => {
   // Add storage event listener to sync with other components
   useEffect(() => {
     const handleStorageChange = (e) => {
+      console.log('Dashboard storage event:', e.key, e.newValue !== e.oldValue);
       if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const storedTasks = JSON.parse(e.newValue || '[]');
+          console.log('Dashboard received updated tasks:', storedTasks);
           const categorizedTasks = {
             "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
             "In Progress": storedTasks.filter((task) => task.status === 'in_progress'),
             Completed: storedTasks.filter((task) => task.status === 'complete'),
           };
+          console.log('Dashboard categorized tasks:', categorizedTasks);
           setTasks(categorizedTasks);
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
@@ -93,10 +96,14 @@ const UserDashboard = () => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
+    console.log('Dashboard handleDragEnd:', active.id, over.id);
+
     const sourceColumn = Object.keys(tasks).find((column) =>
       tasks[column].some((task) => task._id === active.id)
     );
     const targetColumn = Object.keys(tasks).find((column) => tasks[column].some((task) => task._id === over.id)) || over.id;
+
+    console.log('Source column:', sourceColumn, 'Target column:', targetColumn);
 
     if (!sourceColumn || !targetColumn || sourceColumn === targetColumn) return;
 
@@ -113,6 +120,8 @@ const UserDashboard = () => {
           newStatus = 'complete';
         }
         
+        console.log('Updating task status to:', newStatus);
+        
         const updatedTask = { ...movedTask, status: newStatus };
         
         updatedTasks[sourceColumn] = updatedTasks[sourceColumn].filter((task) => task._id !== active.id);
@@ -120,6 +129,7 @@ const UserDashboard = () => {
         
         // Update localStorage with the new task status
         const allTasks = [...updatedTasks["To Do"], ...updatedTasks["In Progress"], ...updatedTasks["Completed"]];
+        console.log('Saving all tasks to localStorage:', allTasks);
         localStorage.setItem("tasks", JSON.stringify(allTasks));
       }
 

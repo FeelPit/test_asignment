@@ -106,13 +106,18 @@ const TaskList = () => {
     
     // Set up event listener for storage changes from other components
     const handleStorageChange = (e) => {
+      console.log('Storage event received:', e.key, e.newValue !== e.oldValue);
       if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const updatedTasks = JSON.parse(e.newValue || '[]');
+          console.log('Parsed updated tasks:', updatedTasks);
           // Only update if the data actually changed
           if (JSON.stringify(updatedTasks) !== JSON.stringify(tasks)) {
+            console.log('Updating tasks from storage event');
             setTasks(updatedTasks);
             setFilteredTasks(updatedTasks);
+          } else {
+            console.log('No actual changes detected, skipping update');
           }
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
@@ -136,6 +141,9 @@ const TaskList = () => {
    * @param {string} taskId - ID of the task to update
    */
   const handleStatusChange = (taskId) => {
+    console.log('handleStatusChange called with taskId:', taskId);
+    console.log('Current tasks before update:', tasks);
+    
     const updatedTasks = tasks.map(task => 
       task._id === taskId 
         ? { 
@@ -145,6 +153,8 @@ const TaskList = () => {
           } 
         : task
     );
+    
+    console.log('Updated tasks:', updatedTasks);
     
     // Update local state
     setTasks(updatedTasks);
@@ -160,6 +170,8 @@ const TaskList = () => {
       oldValue: JSON.stringify(tasks),
       url: window.location.href
     }));
+    
+    console.log('Status change completed for task:', taskId);
   };
 
   /**
