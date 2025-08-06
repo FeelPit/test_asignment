@@ -86,6 +86,25 @@ const ProtectedRoute = ({ children, requiredRole }) => {
 };
 
 /**
+ * Public Route Component
+ * 
+ * Component that shows limited content for unauthenticated users
+ * and redirects authenticated users to their dashboard
+ */
+const PublicRoute = ({ children }) => {
+  const { user } = useAuth();
+  const isAuthenticated = !!user || !!localStorage.getItem("token");
+  
+  if (isAuthenticated) {
+    const userRole = localStorage.getItem("userRole");
+    const redirectPath = userRole === "admin" ? "/admin/dashboard" : "/user/dashboard";
+    return <Navigate to={redirectPath} replace />;
+  }
+  
+  return children;
+};
+
+/**
  * Main App Component
  * 
  * Defines the application's routing structure and wraps the app with necessary providers.
@@ -100,8 +119,8 @@ function App() {
             
             <main className="flex-grow">
               <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<Landing />} />
+                {/* Public Routes - Limited access for unauthenticated users */}
+                <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />

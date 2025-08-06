@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useAuth } from "../contexts/AuthContext";
 
 const Landing = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [activeFAQ, setActiveFAQ] = useState(null);
 
   const toggleFAQ = (index) => {
@@ -17,8 +19,49 @@ const Landing = () => {
     });
   };
 
+  // Check if user is authenticated
+  const isAuthenticated = !!user || !!localStorage.getItem("token");
 
-  
+  // If not authenticated, show only Dashboard panel
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-gray-200 to-white text-gray-900">
+        <div className="relative flex flex-col items-center justify-center text-center py-20 px-6">
+          <motion.h1
+            className="text-6xl font-extrabold leading-tight bg-gradient-to-r from-blue-400 to-purple-400 text-transparent bg-clip-text"
+            initial={{ opacity: 0, y: -30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            Welcome to <span className="block">TaskFlow</span>
+          </motion.h1>
+          <p className="mt-4 text-lg text-gray-600 max-w-2xl">
+            Please login to access the full application features.
+          </p>
+          
+          {/* Login/Register buttons */}
+          <div className="mt-8 flex gap-4">
+            <motion.button
+              onClick={() => navigate("/login")}
+              className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-md shadow-md hover:opacity-90 transition"
+              whileHover={{ scale: 1.05 }}
+            >
+              Login
+            </motion.button>
+            <motion.button
+              onClick={() => navigate("/signup")}
+              className="px-8 py-3 border-2 border-blue-500 text-blue-500 font-semibold rounded-md shadow-md hover:bg-blue-500 hover:text-white transition"
+              whileHover={{ scale: 1.05 }}
+            >
+              Sign Up
+            </motion.button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // If authenticated, show full content
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-200 to-white text-gray-900">
       <div className="relative flex flex-col items-center justify-center text-center py-20 px-6">
@@ -50,7 +93,7 @@ const Landing = () => {
                 className="bg-white p-8 rounded-lg shadow-lg"
                 whileHover={{ scale: 1.05 }}
               >
-                <p className="text-lg text-gray-600 italic">“{testimonial.text}”</p>
+                <p className="text-lg text-gray-600 italic">"{testimonial.text}"</p>
                 <h4 className="mt-4 text-xl text-gray-800 font-semibold">- {testimonial.name}</h4>
               </motion.div>
             ))}
@@ -146,7 +189,7 @@ const Landing = () => {
       <div className="py-16 bg-gray-100">
         <div className="max-w-5xl mx-auto text-center px-6">
           <h2 className="text-4xl font-bold text-gray-800">📩 Contact Us</h2>
-          <p className="mt-4 text-lg text-gray-600">Have questions? We’d love to hear from you.</p>
+          <p className="mt-4 text-lg text-gray-600">Have questions? We'd love to hear from you.</p>
           <motion.form
             className="mt-8 space-y-4 max-w-3xl mx-auto"
             initial={{ opacity: 0 }}
