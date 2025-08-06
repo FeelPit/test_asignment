@@ -77,12 +77,15 @@ const TaskFilter = () => {
     
     // Set up event listener for storage changes from other components
     const handleStorageChange = (e) => {
-      if (e.key === 'tasks') {
+      if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const updatedTasks = JSON.parse(e.newValue || '[]');
-          setTasks(updatedTasks);
-          applyFilters(updatedTasks, filters);
-          updateCounts(updatedTasks);
+          // Only update if the data actually changed
+          if (JSON.stringify(updatedTasks) !== JSON.stringify(tasks)) {
+            setTasks(updatedTasks);
+            applyFilters(updatedTasks, filters);
+            updateCounts(updatedTasks);
+          }
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
         }

@@ -36,6 +36,30 @@ const UserDashboard = () => {
     checkDeadlines(storedTasks);
   }, []);
 
+  // Add storage event listener to sync with other components
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'tasks' && e.newValue !== e.oldValue) {
+        try {
+          const storedTasks = JSON.parse(e.newValue || '[]');
+          const categorizedTasks = {
+            "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
+            "In Progress": storedTasks.filter((task) => task.status === 'in_progress'),
+            Completed: storedTasks.filter((task) => task.status === 'complete'),
+          };
+          setTasks(categorizedTasks);
+        } catch (err) {
+          console.error('Error parsing tasks from storage:', err);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
   useEffect(() => {
     localStorage.setItem("notes", notes);
   }, [notes]);

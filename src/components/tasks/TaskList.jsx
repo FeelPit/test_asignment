@@ -106,11 +106,14 @@ const TaskList = () => {
     
     // Set up event listener for storage changes from other components
     const handleStorageChange = (e) => {
-      if (e.key === 'tasks') {
+      if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const updatedTasks = JSON.parse(e.newValue || '[]');
-          setTasks(updatedTasks);
-          setFilteredTasks(updatedTasks);
+          // Only update if the data actually changed
+          if (JSON.stringify(updatedTasks) !== JSON.stringify(tasks)) {
+            setTasks(updatedTasks);
+            setFilteredTasks(updatedTasks);
+          }
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
         }
@@ -150,10 +153,12 @@ const TaskList = () => {
     // Persist to localStorage for cross-component sharing
     localStorage.setItem('tasks', JSON.stringify(updatedTasks));
     
-    // Dispatch storage event for other components
+    // Dispatch storage event for other components with unique identifier
     window.dispatchEvent(new StorageEvent('storage', {
       key: 'tasks',
-      newValue: JSON.stringify(updatedTasks)
+      newValue: JSON.stringify(updatedTasks),
+      oldValue: JSON.stringify(tasks),
+      url: window.location.href
     }));
   };
 
@@ -216,10 +221,12 @@ const TaskList = () => {
     // Persist to localStorage for cross-component sharing
     localStorage.setItem('tasks', JSON.stringify(updatedTasks));
     
-    // Dispatch storage event for other components
+    // Dispatch storage event for other components with unique identifier
     window.dispatchEvent(new StorageEvent('storage', {
       key: 'tasks',
-      newValue: JSON.stringify(updatedTasks)
+      newValue: JSON.stringify(updatedTasks),
+      oldValue: JSON.stringify(tasks),
+      url: window.location.href
     }));
   };
 
