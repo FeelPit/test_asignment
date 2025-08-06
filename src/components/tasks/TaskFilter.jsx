@@ -36,6 +36,51 @@ const TaskFilter = () => {
   });
 
   /**
+   * Apply filters to tasks based on current filter settings
+   * Memoized with useCallback to prevent unnecessary re-renders
+   * 
+   * @param {Array} taskList - List of tasks to filter
+   * @param {Object} filterSettings - Current filter settings
+   */
+  const applyFilters = useCallback((taskList, filterSettings) => {
+    let result = [...taskList];
+    
+    // Apply status filter
+    if (filterSettings.status !== 'all') {
+      result = result.filter(task => task.status === filterSettings.status);
+    }
+    
+    // Apply search filter
+    if (filterSettings.search.trim()) {
+      const searchTerm = filterSettings.search.toLowerCase().trim();
+      result = result.filter(task => 
+        task.title.toLowerCase().includes(searchTerm) || 
+        task.description.toLowerCase().includes(searchTerm)
+      );
+    }
+    
+    setFilteredTasks(result);
+  }, []);
+
+  /**
+   * Update task counts by status
+   * 
+   * @param {Array} taskList - List of tasks to count
+   */
+  const updateCounts = (taskList) => {
+    const completeTasks = taskList.filter(task => task.status === 'complete').length;
+    const incompleteTasks = taskList.filter(task => task.status === 'incomplete').length;
+    
+    const counts = {
+      all: taskList.length,
+      complete: completeTasks,
+      incomplete: incompleteTasks
+    };
+    
+    setCounts(counts);
+  };
+
+  /**
    * Load tasks from localStorage
    * Uses localStorage for cross-component data sharing
    */
@@ -99,51 +144,6 @@ const TaskFilter = () => {
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [applyFilters, filters]);
-
-  /**
-   * Update task counts by status
-   * 
-   * @param {Array} taskList - List of tasks to count
-   */
-  const updateCounts = (taskList) => {
-    const completeTasks = taskList.filter(task => task.status === 'complete').length;
-    const incompleteTasks = taskList.filter(task => task.status === 'incomplete').length;
-    
-    const counts = {
-      all: taskList.length,
-      complete: completeTasks,
-      incomplete: incompleteTasks
-    };
-    
-    setCounts(counts);
-  };
-
-  /**
-   * Apply filters to tasks based on current filter settings
-   * Memoized with useCallback to prevent unnecessary re-renders
-   * 
-   * @param {Array} taskList - List of tasks to filter
-   * @param {Object} filterSettings - Current filter settings
-   */
-  const applyFilters = useCallback((taskList, filterSettings) => {
-    let result = [...taskList];
-    
-    // Apply status filter
-    if (filterSettings.status !== 'all') {
-      result = result.filter(task => task.status === filterSettings.status);
-    }
-    
-    // Apply search filter
-    if (filterSettings.search.trim()) {
-      const searchTerm = filterSettings.search.toLowerCase().trim();
-      result = result.filter(task => 
-        task.title.toLowerCase().includes(searchTerm) || 
-        task.description.toLowerCase().includes(searchTerm)
-      );
-    }
-    
-    setFilteredTasks(result);
-  }, []);
 
   /**
    * Handle filter changes
