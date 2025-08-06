@@ -29,7 +29,6 @@ const UserDashboard = () => {
     const storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
     const categorizedTasks = {
       "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
-      "In Progress": storedTasks.filter((task) => task.status === 'in_progress'),
       Completed: storedTasks.filter((task) => task.status === 'complete'),
     };
     setTasks(categorizedTasks);
@@ -46,7 +45,6 @@ const UserDashboard = () => {
           console.log('Dashboard received updated tasks:', storedTasks);
           const categorizedTasks = {
             "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
-            "In Progress": storedTasks.filter((task) => task.status === 'in_progress'),
             Completed: storedTasks.filter((task) => task.status === 'complete'),
           };
           console.log('Dashboard categorized tasks:', categorizedTasks);
@@ -114,9 +112,7 @@ const UserDashboard = () => {
       if (movedTask) {
         // Update task status based on target column
         let newStatus = 'incomplete';
-        if (targetColumn === 'In Progress') {
-          newStatus = 'in_progress';
-        } else if (targetColumn === 'Completed') {
+        if (targetColumn === 'Completed') {
           newStatus = 'complete';
         }
         
@@ -128,7 +124,7 @@ const UserDashboard = () => {
         updatedTasks[targetColumn] = [...(updatedTasks[targetColumn] || []), updatedTask];
         
         // Update localStorage with the new task status
-        const allTasks = [...updatedTasks["To Do"], ...updatedTasks["In Progress"], ...updatedTasks["Completed"]];
+        const allTasks = [...updatedTasks["To Do"], ...updatedTasks["Completed"]];
         console.log('Saving all tasks to localStorage:', allTasks);
         localStorage.setItem("tasks", JSON.stringify(allTasks));
       }
