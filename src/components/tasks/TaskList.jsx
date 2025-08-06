@@ -39,12 +39,10 @@ const TaskList = () => {
         
         // Check for existing tasks in localStorage
         const storedTasks = localStorage.getItem('tasks');
-        console.log('Loading tasks from localStorage:', storedTasks);
         
         if (storedTasks) {
           // Parse and use stored tasks
           const parsedTasks = JSON.parse(storedTasks);
-          console.log('Parsed tasks:', parsedTasks);
           
           // Check if tasks have _id
           const tasksWithId = parsedTasks.map((task, index) => {
@@ -55,7 +53,6 @@ const TaskList = () => {
             return task;
           });
           
-          console.log('Tasks with _id:', tasksWithId);
           setTasks(tasksWithId);
           setFilteredTasks(tasksWithId);
         } else {
@@ -99,7 +96,6 @@ const TaskList = () => {
             }
           ];
           
-          console.log('Creating mock tasks:', mockTasks);
           // Store mock tasks in localStorage for persistence
           localStorage.setItem('tasks', JSON.stringify(mockTasks));
           
@@ -120,18 +116,13 @@ const TaskList = () => {
     
     // Set up event listener for storage changes from other components
     const handleStorageChange = (e) => {
-      console.log('Storage event received:', e.key, e.newValue !== e.oldValue);
       if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const updatedTasks = JSON.parse(e.newValue || '[]');
-          console.log('Parsed updated tasks:', updatedTasks);
           // Only update if the data actually changed
           if (JSON.stringify(updatedTasks) !== JSON.stringify(tasks)) {
-            console.log('Updating tasks from storage event');
             setTasks(updatedTasks);
             setFilteredTasks(updatedTasks);
-          } else {
-            console.log('No actual changes detected, skipping update');
           }
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
@@ -155,11 +146,7 @@ const TaskList = () => {
    * @param {string} taskId - ID of the task to update
    */
   const handleStatusChange = (taskId) => {
-    console.log('handleStatusChange called with taskId:', taskId);
-    console.log('Current tasks before update:', tasks);
-    
     if (!taskId) {
-      console.error('taskId is undefined or null, cannot update task');
       return;
     }
     
@@ -172,8 +159,6 @@ const TaskList = () => {
           } 
         : task
     );
-    
-    console.log('Updated tasks:', updatedTasks);
     
     // Update local state
     setTasks(updatedTasks);
@@ -189,8 +174,6 @@ const TaskList = () => {
       oldValue: JSON.stringify(tasks),
       url: window.location.href
     }));
-    
-    console.log('Status change completed for task:', taskId);
   };
 
   /**
@@ -402,11 +385,7 @@ const TaskList = () => {
                   </h4>
                   <div className="flex space-x-2">
                     <button
-                      onClick={() => {
-                        console.log('Button clicked for task:', task);
-                        console.log('Task _id:', task._id);
-                        handleStatusChange(task._id);
-                      }}
+                      onClick={() => handleStatusChange(task._id)}
                       className={`p-1 rounded ${
                         task.status === 'complete' 
                           ? 'bg-green-100 text-green-600' 
