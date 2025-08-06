@@ -38,16 +38,13 @@ const UserDashboard = () => {
   // Add storage event listener to sync with other components
   useEffect(() => {
     const handleStorageChange = (e) => {
-      console.log('Dashboard storage event:', e.key, e.newValue !== e.oldValue);
       if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const storedTasks = JSON.parse(e.newValue || '[]');
-          console.log('Dashboard received updated tasks:', storedTasks);
           const categorizedTasks = {
             "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
             Completed: storedTasks.filter((task) => task.status === 'complete'),
           };
-          console.log('Dashboard categorized tasks:', categorizedTasks);
           setTasks(categorizedTasks);
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
@@ -94,14 +91,10 @@ const UserDashboard = () => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    console.log('Dashboard handleDragEnd:', active.id, over.id);
-
     const sourceColumn = Object.keys(tasks).find((column) =>
       tasks[column].some((task) => task._id === active.id)
     );
     const targetColumn = Object.keys(tasks).find((column) => tasks[column].some((task) => task._id === over.id)) || over.id;
-
-    console.log('Source column:', sourceColumn, 'Target column:', targetColumn);
 
     if (!sourceColumn || !targetColumn || sourceColumn === targetColumn) return;
 
@@ -116,8 +109,6 @@ const UserDashboard = () => {
           newStatus = 'complete';
         }
         
-        console.log('Updating task status to:', newStatus);
-        
         const updatedTask = { ...movedTask, status: newStatus };
         
         updatedTasks[sourceColumn] = updatedTasks[sourceColumn].filter((task) => task._id !== active.id);
@@ -125,7 +116,6 @@ const UserDashboard = () => {
         
         // Update localStorage with the new task status
         const allTasks = [...updatedTasks["To Do"], ...updatedTasks["Completed"]];
-        console.log('Saving all tasks to localStorage:', allTasks);
         localStorage.setItem("tasks", JSON.stringify(allTasks));
       }
 
@@ -135,16 +125,15 @@ const UserDashboard = () => {
 
   // Task Analytics Chart Data (Bar Graph)
   const chartData = {
-    labels: ["To Do", "In Progress", "Completed"],
+    labels: ["To Do", "Completed"],
     datasets: [
       {
         label: "Number of Tasks",
         data: [
-          tasks["To Do"].length,
-          tasks["In Progress"].length,
-          tasks.Completed.length,
+          tasks["To Do"]?.length || 0,
+          tasks["Completed"]?.length || 0,
         ],
-        backgroundColor: ["#FF6384", "#FFCE56", "#36A2EB"],
+        backgroundColor: ["#FF6384", "#36A2EB"],
       },
     ],
   };
@@ -165,8 +154,8 @@ const UserDashboard = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.keys(tasks).map((columnKey) => (
                 <Column key={columnKey} title={columnKey} id={columnKey} className="w-[280px]">
-                  <SortableContext items={tasks[columnKey].map((task) => task._id)} strategy={verticalListSortingStrategy}>
-                    {tasks[columnKey].map((task) => (
+                  <SortableContext items={(tasks[columnKey] || []).map((task) => task._id)} strategy={verticalListSortingStrategy}>
+                    {(tasks[columnKey] || []).map((task) => (
                       <SortableItem key={task._id} id={task._id} task={task} />
                     ))}
                   </SortableContext>
