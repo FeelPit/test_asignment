@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import { FaUserCircle, FaTasks } from "react-icons/fa";
+import { FaUserCircle, FaTasks, FaFilter } from "react-icons/fa";
 import TaskList from "../tasks/TaskList";
 
 const Navbar = () => {
@@ -85,6 +85,12 @@ const Navbar = () => {
     }, 500);
   };
 
+  const handleFilterClick = () => {
+    const isAdminPortal = location.pathname.startsWith("/admin");
+    const filterPath = isAdminPortal ? "/admin/task-filter" : "/user/task-filter";
+    navigate(filterPath);
+  };
+
   return (
     <nav className="bg-blue-600 text-white px-5 py-4 flex justify-between items-center shadow-lg">
       {/* Logo with Image & Text */}
@@ -117,6 +123,18 @@ const Navbar = () => {
               </div>
             )}
           </div>
+        )}
+
+        {/* Filter Button (Hidden on Landing/Login/Signup) */}
+        {!hideProfileRoutes.includes(location.pathname) && (
+          <button
+            onClick={handleFilterClick}
+            className="flex items-center bg-white text-blue-600 font-medium px-4 py-2 rounded-lg shadow-md 
+                       hover:bg-blue-700 hover:text-white transition-all focus:outline-none mr-2"
+          >
+            <FaFilter className="text-xl mr-2" />
+            <span>Filter</span>
+          </button>
         )}
 
         {/* Profile Button (Hidden on Landing/Login/Signup) */}
