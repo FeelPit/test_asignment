@@ -48,9 +48,11 @@ const TaskFilter = () => {
         
         // Get tasks from localStorage
         const storedTasks = localStorage.getItem('tasks');
+        console.log('TaskFilter: Loading tasks from localStorage:', storedTasks);
         
         if (storedTasks) {
           const parsedTasks = JSON.parse(storedTasks);
+          console.log('TaskFilter: Parsed tasks:', parsedTasks);
           setTasks(parsedTasks);
           
           // Apply initial filtering
@@ -60,6 +62,7 @@ const TaskFilter = () => {
           updateCounts(parsedTasks);
         } else {
           // Initialize with empty array if no tasks exist
+          console.log('TaskFilter: No tasks found, initializing empty array');
           setTasks([]);
           setFilteredTasks([]);
         }
@@ -77,14 +80,19 @@ const TaskFilter = () => {
     
     // Set up event listener for storage changes from other components
     const handleStorageChange = (e) => {
+      console.log('TaskFilter: Storage event received:', e.key, e.newValue !== e.oldValue);
       if (e.key === 'tasks' && e.newValue !== e.oldValue) {
         try {
           const updatedTasks = JSON.parse(e.newValue || '[]');
+          console.log('TaskFilter: Parsed updated tasks:', updatedTasks);
           // Only update if the data actually changed
           if (JSON.stringify(updatedTasks) !== JSON.stringify(tasks)) {
+            console.log('TaskFilter: Updating tasks from storage event');
             setTasks(updatedTasks);
             applyFilters(updatedTasks, filters);
             updateCounts(updatedTasks);
+          } else {
+            console.log('TaskFilter: No actual changes detected, skipping update');
           }
         } catch (err) {
           console.error('Error parsing tasks from storage:', err);
@@ -107,16 +115,20 @@ const TaskFilter = () => {
    * @param {Array} taskList - List of tasks to count
    */
   const updateCounts = (taskList) => {
+    console.log('TaskFilter: updateCounts called with taskList:', taskList);
     const completeTasks = taskList.filter(task => task.status === 'complete').length;
     const incompleteTasks = taskList.filter(task => task.status === 'incomplete').length;
     const inProgressTasks = taskList.filter(task => task.status === 'in_progress').length;
     
-    setCounts({
+    const counts = {
       all: taskList.length,
       complete: completeTasks,
       incomplete: incompleteTasks,
       in_progress: inProgressTasks
-    });
+    };
+    
+    console.log('TaskFilter: Calculated counts:', counts);
+    setCounts(counts);
   };
 
   /**
@@ -127,6 +139,7 @@ const TaskFilter = () => {
    * @param {Object} filterSettings - Current filter settings
    */
   const applyFilters = useCallback((taskList, filterSettings) => {
+    console.log('TaskFilter: applyFilters called with taskList:', taskList, 'and filters:', filterSettings);
     let result = [...taskList];
     
     // Apply status filter
@@ -144,6 +157,7 @@ const TaskFilter = () => {
     }
     
     setFilteredTasks(result);
+    console.log('TaskFilter: applyFilters result:', result);
   }, []);
 
   /**
@@ -153,11 +167,13 @@ const TaskFilter = () => {
    * @param {string} value - New filter value
    */
   const handleFilterChange = (filterType, value) => {
+    console.log('TaskFilter: handleFilterChange called with filterType:', filterType, 'value:', value);
     const newFilters = {
       ...filters,
       [filterType]: value
     };
     
+    console.log('TaskFilter: New filters:', newFilters);
     setFilters(newFilters);
     applyFilters(tasks, newFilters);
   };
