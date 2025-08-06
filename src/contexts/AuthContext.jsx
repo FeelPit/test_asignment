@@ -9,6 +9,7 @@
  * - Login/logout functionality
  * - Token persistence
  * - Role-based access control support
+ * - User activity logging for admin tracking
  * 
  * @author Senior Full-Stack Engineer
  * @version 1.0.0
@@ -110,8 +111,36 @@ const AuthProvider = ({ children }) => {
   /**
    * Handles user logout
    * Clears authentication data and resets state
+   * Also logs the logout activity for admin tracking
    */
   const handleLogout = () => {
+    // Get user info before clearing
+    const userId = localStorage.getItem("userId");
+    const email = localStorage.getItem("email");
+    const userRole = localStorage.getItem("userRole");
+    
+    // Create logout log entry if user was logged in
+    if (userId && email) {
+      const logoutLogData = {
+        id: `logout-${Date.now()}`,
+        userId: userId,
+        username: email,
+        role: userRole,
+        action: "logout",
+        loginTime: null,
+        logoutTime: new Date().toISOString(),
+        ipAddress: "127.0.0.1", // In production, this would be captured from the request
+        tokenName: "N/A" // Token is cleared on logout
+      };
+      
+      // Store logout logs in localStorage for admin view
+      const existingLogs = JSON.parse(localStorage.getItem('userLogs') || '[]');
+      existingLogs.push(logoutLogData);
+      localStorage.setItem('userLogs', JSON.stringify(existingLogs));
+      
+      console.log("User logout:", logoutLogData);
+    }
+    
     // Clear all auth-related data from localStorage
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
