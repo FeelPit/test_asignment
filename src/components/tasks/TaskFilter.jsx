@@ -32,7 +32,8 @@ const TaskFilter = () => {
   const [counts, setCounts] = useState({
     all: 0,
     complete: 0,
-    incomplete: 0
+    incomplete: 0,
+    in_progress: 0
   });
 
   /**
@@ -105,11 +106,13 @@ const TaskFilter = () => {
   const updateCounts = (taskList) => {
     const completeTasks = taskList.filter(task => task.status === 'complete').length;
     const incompleteTasks = taskList.filter(task => task.status === 'incomplete').length;
+    const inProgressTasks = taskList.filter(task => task.status === 'in_progress').length;
     
     setCounts({
       all: taskList.length,
       complete: completeTasks,
-      incomplete: incompleteTasks
+      incomplete: incompleteTasks,
+      in_progress: inProgressTasks
     });
   };
 
@@ -224,6 +227,7 @@ const TaskFilter = () => {
               <option value="all">All Tasks ({counts.all})</option>
               <option value="complete">Complete ({counts.complete})</option>
               <option value="incomplete">Incomplete ({counts.incomplete})</option>
+              <option value="in_progress">In Progress ({counts.in_progress})</option>
             </select>
           </div>
         </div>
@@ -266,10 +270,12 @@ const TaskFilter = () => {
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         task.status === 'complete' 
                           ? 'bg-green-100 text-green-800' 
-                          : 'bg-yellow-100 text-yellow-800'
+                          : task.status === 'in_progress'
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-yellow-100 text-yellow-800'
                       }`}
                     >
-                      {task.status === 'complete' ? 'Complete' : 'Incomplete'}
+                      {task.status === 'complete' ? 'Complete' : task.status === 'in_progress' ? 'In Progress' : 'Incomplete'}
                     </span>
                     
                     {task.priority && (

@@ -28,9 +28,9 @@ const UserDashboard = () => {
   useEffect(() => {
     const storedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
     const categorizedTasks = {
-      "To Do": storedTasks.filter((task) => task.progress <= 40),
-      "In Progress": storedTasks.filter((task) => task.progress > 40 && task.progress <= 80),
-      Completed: storedTasks.filter((task) => task.progress > 80),
+      "To Do": storedTasks.filter((task) => task.status === 'incomplete'),
+      "In Progress": storedTasks.filter((task) => task.status === 'in_progress'),
+      Completed: storedTasks.filter((task) => task.status === 'complete'),
     };
     setTasks(categorizedTasks);
     checkDeadlines(storedTasks);
@@ -47,9 +47,9 @@ const UserDashboard = () => {
     const tomorrowStr = tomorrow.toISOString().split("T")[0];
 
     tasks.forEach((task) => {
-      if (task.deadline === today) {
+      if (task.dueDate && task.dueDate.split("T")[0] === today) {
         showNotification(`🚨 Task Due Today: "${task.title}"`, "bg-red-500 text-white");
-      } else if (task.deadline === tomorrowStr) {
+      } else if (task.dueDate && task.dueDate.split("T")[0] === tomorrowStr) {
         showNotification(`⏳ Task Due Tomorrow: "${task.title}"`, "bg-yellow-500 text-black");
       }
     });
@@ -70,22 +70,37 @@ const UserDashboard = () => {
     if (!over || active.id === over.id) return;
 
     const sourceColumn = Object.keys(tasks).find((column) =>
-      tasks[column].some((task) => task.id === active.id)
+      tasks[column].some((task) => task._id === active.id)
     );
-    const targetColumn = Object.keys(tasks).find((column) => tasks[column].some((task) => task.id === over.id)) || over.id;
+    const targetColumn = Object.keys(tasks).find((column) => tasks[column].some((task) => task._id === over.id)) || over.id;
 
     if (!sourceColumn || !targetColumn || sourceColumn === targetColumn) return;
 
     setTasks((prevTasks) => {
       const updatedTasks = { ...prevTasks };
-      const movedTask = updatedTasks[sourceColumn].find((task) => task.id === active.id);
-      updatedTasks[sourceColumn] = updatedTasks[sourceColumn].filter((task) => task.id !== active.id);
-      updatedTasks[targetColumn] = [...(updatedTasks[targetColumn] || []), movedTask];
+      const movedTask = updatedTasks[sourceColumn].find((task) => task._id === active.id);
+      
+      if (movedTask) {
+        // Update task status based on target column
+        let newStatus = 'incomplete';
+        if (targetColumn === 'In Progress') {
+          newStatus = 'in_progress';
+        } else if (targetColumn === 'Completed') {
+          newStatus = 'complete';
+        }
+        
+        const updatedTask = { ...movedTask, status: newStatus };
+        
+        updatedTasks[sourceColumn] = updatedTasks[sourceColumn].filter((task) => task._id !== active.id);
+        updatedTasks[targetColumn] = [...(updatedTasks[targetColumn] || []), updatedTask];
+        
+        // Update localStorage with the new task status
+        const allTasks = [...updatedTasks["To Do"], ...updatedTasks["In Progress"], ...updatedTasks["Completed"]];
+        localStorage.setItem("tasks", JSON.stringify(allTasks));
+      }
 
       return updatedTasks;
     });
-
-    localStorage.setItem("tasks", JSON.stringify([...tasks["To Do"], ...tasks["In Progress"], ...tasks["Completed"]]));
   };
 
   // Task Analytics Chart Data (Bar Graph)
@@ -120,9 +135,9 @@ const UserDashboard = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.keys(tasks).map((columnKey) => (
                 <Column key={columnKey} title={columnKey} id={columnKey} className="w-[280px]">
-                  <SortableContext items={tasks[columnKey].map((task) => task.id)} strategy={verticalListSortingStrategy}>
+                  <SortableContext items={tasks[columnKey].map((task) => task._id)} strategy={verticalListSortingStrategy}>
                     {tasks[columnKey].map((task) => (
-                      <SortableItem key={task.id} id={task.id} task={task} />
+                      <SortableItem key={task._id} id={task._id} task={task} />
                     ))}
                   </SortableContext>
                 </Column>
